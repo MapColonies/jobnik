@@ -15,14 +15,10 @@ export class StageControllerV1 {
     @inject(StageManager) private readonly manager: StageManager
   ) {}
 
-  public getStages: TypedRequestHandlers['getStagesV1'] = async (req, res, next) => {
+  public getStages: TypedRequestHandlers['getStagesV1'] = async (req, res) => {
     const params: StageFindCriteriaArg = req.query;
-    try {
-      const response = await this.manager.getStages(params);
-      return res.status(httpStatus.OK).json(response);
-    } catch (err) {
-      next(err);
-    }
+    const response = await this.manager.getStages(params);
+    return res.status(httpStatus.OK).json(response);
   };
 
   public getStageById: TypedRequestHandlers['getStageByIdV1'] = async (req, res, next) => {

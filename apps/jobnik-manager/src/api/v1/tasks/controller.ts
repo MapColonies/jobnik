@@ -61,14 +61,10 @@ export class TaskControllerV1 {
     }
   };
 
-  public getTasks: TypedRequestHandlers['getTasksByCriteriaV1'] = async (req, res, next) => {
+  public getTasks: TypedRequestHandlers['getTasksByCriteriaV1'] = async (req, res) => {
     const params: TasksFindCriteriaArg = req.query;
-    try {
-      const response = await this.manager.getTasks(params);
-      return res.status(httpStatus.OK).json(response);
-    } catch (err) {
-      next(err);
-    }
+    const response = await this.manager.getTasks(params);
+    return res.status(httpStatus.OK).json(response);
   };
 
   public getTaskById: TypedRequestHandlers['getTaskByIdV1'] = async (req, res, next) => {
