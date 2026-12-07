@@ -25,8 +25,8 @@ jobs:
   # Three possible paths, carried over unchanged from the manager's own
   # former pipeline:
   #   1. push to next  (developer commit)   → dev,  tag = next-{sha}
-  #   2. release, prerelease=true           → qa,   tag = v0.1.2-rc.10
-  #   3. release, prerelease=false          → prod, tag = v0.1.2
+  #   2. release, prerelease=true           → qa,   image v0.1.2-rc.10, chart 0.1.2-rc.10
+  #   3. release, prerelease=false          → prod, image v0.1.2, chart 0.1.2
   #                                            + housekeeping: update qa & int
   #
   # The push-to-next path must skip commits from mapcolonies[bot]
@@ -95,12 +95,13 @@ jobs:
           TAG_NAME: ${{ github.event.release.tag_name }}
         run: |
           if [[ "${{ github.event_name }}" == "release" ]]; then
-            # Strip the linked-versions group's own component prefix so the
-            # tag scheme below (image tag, chart tag) is exactly what it was
-            # before this repository had more than one released component.
+            # Strip the linked-versions group's own component prefix
+            # (jobnik-v1.2.3 -> v1.2.3). The image keeps the v (v1.2.3); the
+            # chart version drops it (1.2.3), like the other infra charts in
+            # site-values.
             TAG="${TAG_NAME#jobnik-}"
             echo "image_tag=${TAG}" >> "$GITHUB_OUTPUT"
-            echo "chart_tag=${TAG}" >> "$GITHUB_OUTPUT"
+            echo "chart_tag=${TAG#v}" >> "$GITHUB_OUTPUT"
             if [[ "${{ github.event.release.prerelease }}" == "true" ]]; then
               ENV="qa"
               echo "is_stable=false" >> "$GITHUB_OUTPUT"
