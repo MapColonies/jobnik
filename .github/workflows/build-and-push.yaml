@@ -203,6 +203,15 @@ jobs:
         with:
           version: v3.15.4
 
+      # The manager's image tag otherwise defaults to v + its own Chart.yaml appVersion, which
+      # release-please only bumps on stable releases, so a release-candidate or next chart would
+      # run the last stable image. Pin the image this run pushed instead; site-values can still
+      # override it.
+      - name: Pin the manager image to this build
+        env:
+          IMAGE_TAG: ${{ needs.determine-config.outputs.image_tag }}
+        run: yq -i '.["jobnik-manager"].image.tag = strenv(IMAGE_TAG)' helm/values.yaml
+
       - name: Push chart to ACR
         uses: appany/helm-oci-chart-releaser@v0.5.0
         with:
