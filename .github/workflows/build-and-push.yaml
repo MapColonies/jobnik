@@ -22,9 +22,9 @@ jobs:
   # ---------------------------------------------------------------------------
   # Determine what triggered us and resolve all config up front.
   #
-  # Three possible paths, carried over unchanged from the manager's own
-  # former pipeline:
-  #   1. push to next  (developer commit)   → dev,  tag = next-{sha}
+  # Three possible paths, carried over from the manager's own former
+  # pipeline (the chart version drops the image tag's v):
+  #   1. push to next  (developer commit)   → dev,  image next-{sha}, chart 0.0.0-next-{sha}
   #   2. release, prerelease=true           → qa,   image v0.1.2-rc.10, chart 0.1.2-rc.10
   #   3. release, prerelease=false          → prod, image v0.1.2, chart 0.1.2
   #                                            + housekeeping: update qa & int
@@ -203,10 +203,11 @@ jobs:
         with:
           version: v3.15.4
 
-      # The manager's image tag otherwise defaults to v + its own Chart.yaml appVersion, which
-      # release-please only bumps on stable releases, so a release-candidate or next chart would
-      # run the last stable image. Pin the image this run pushed instead; site-values can still
-      # override it.
+      # Otherwise the manager's image tag defaults to v + the subchart's own appVersion
+      # (apps/jobnik-manager/helm/Chart.yaml), which the jobnik-manager component's release
+      # bumps, not this chart's version, and nothing checks that they match. A release-candidate
+      # or next chart would run the last released image. Pin the image this run pushed instead;
+      # site-values can still override it.
       - name: Pin the manager image to this build
         env:
           IMAGE_TAG: ${{ needs.determine-config.outputs.image_tag }}
@@ -284,7 +285,7 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # Housekeeping — only on stable release.
-  # When v0.1.2 is cut, qa and integration are still pointing at v0.1.2-rc.X.
+  # When 0.1.2 is cut, qa and integration are still pointing at 0.1.2-rc.X.
   # This job auto-updates both to the new stable tag so they stay in sync.
   # ---------------------------------------------------------------------------
   housekeeping-update-qa-and-integration:
