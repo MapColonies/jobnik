@@ -2,7 +2,7 @@ openapi: 3.0.1
 info:
   title: Job Manager Service - API v1
   description: Job Manager Service API version 1
-  version: 0.2.0
+  version: 0.2.0 # x-release-please-version
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT

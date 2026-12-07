@@ -12,11 +12,40 @@ permissions:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_BRANCH: release-please--branches--master--groups--jobnik
     steps:
       - uses: googleapis/release-please-action@v4
+        id: release
         with:
           # A PAT is required so that the release PR and, once merged, the tag push it makes
           # trigger downstream workflows (the default GITHUB_TOKEN's actions don't).
           token: ${{ secrets.GH_PAT }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # release-please bumps only openapi_v1.yaml. openapi3.yaml is generated from it, so
+      # regenerate it on the release branch; otherwise the drift check fails on the release PR.
+      - name: Check out the release branch
+        if: contains(steps.release.outputs.prs, env.RELEASE_BRANCH)
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_BRANCH }}
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Init nodejs
+        if: contains(steps.release.outputs.prs, env.RELEASE_BRANCH)
+        uses: ./.github/actions/init-pnpm
+
+      - name: Regenerate the specification
+        if: contains(steps.release.outputs.prs, env.RELEASE_BRANCH)
+        working-directory: packages/jobnik-openapi
+        run: |
+          pnpm run generate
+          if git diff --quiet -- openapi3.yaml src/openapi.d.ts src/generated/errors.ts; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore(jobnik-openapi): regenerate the specification' -- openapi3.yaml src/openapi.d.ts src/generated/errors.ts
+          git push
