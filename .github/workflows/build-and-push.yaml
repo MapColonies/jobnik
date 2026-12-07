@@ -22,11 +22,11 @@ jobs:
   # ---------------------------------------------------------------------------
   # Determine what triggered us and resolve all config up front.
   #
-  # Three possible paths, carried over unchanged from the manager's own
-  # former pipeline:
-  #   1. push to next  (developer commit)   → dev,  tag = next-{sha}
-  #   2. release, prerelease=true           → qa,   tag = v0.1.2-rc.10
-  #   3. release, prerelease=false          → prod, tag = v0.1.2
+  # Three possible paths, carried over from the manager's own former
+  # pipeline (the chart version drops the image tag's v):
+  #   1. push to next  (developer commit)   → dev,  image next-{sha}, chart 0.0.0-next-{sha}
+  #   2. release, prerelease=true           → qa,   image v0.1.2-rc.10, chart 0.1.2-rc.10
+  #   3. release, prerelease=false          → prod, image v0.1.2, chart 0.1.2
   #                                            + housekeeping: update qa & int
   #
   # The push-to-next path must skip commits from mapcolonies[bot]
@@ -95,12 +95,13 @@ jobs:
           TAG_NAME: ${{ github.event.release.tag_name }}
         run: |
           if [[ "${{ github.event_name }}" == "release" ]]; then
-            # Strip the linked-versions group's own component prefix so the
-            # tag scheme below (image tag, chart tag) is exactly what it was
-            # before this repository had more than one released component.
+            # Strip the linked-versions group's own component prefix
+            # (jobnik-v1.2.3 -> v1.2.3). The image keeps the v (v1.2.3); the
+            # chart version drops it (1.2.3), like the other infra charts in
+            # site-values.
             TAG="${TAG_NAME#jobnik-}"
             echo "image_tag=${TAG}" >> "$GITHUB_OUTPUT"
-            echo "chart_tag=${TAG}" >> "$GITHUB_OUTPUT"
+            echo "chart_tag=${TAG#v}" >> "$GITHUB_OUTPUT"
             if [[ "${{ github.event.release.prerelease }}" == "true" ]]; then
               ENV="qa"
               echo "is_stable=false" >> "$GITHUB_OUTPUT"
@@ -202,6 +203,16 @@ jobs:
         with:
           version: v3.15.4
 
+      # Otherwise the manager's image tag defaults to v + the subchart's own appVersion
+      # (apps/jobnik-manager/helm/Chart.yaml), which the jobnik-manager component's release
+      # bumps, not this chart's version, and nothing checks that they match. A release-candidate
+      # or next chart would run the last released image. Pin the image this run pushed instead;
+      # site-values can still override it.
+      - name: Pin the manager image to this build
+        env:
+          IMAGE_TAG: ${{ needs.determine-config.outputs.image_tag }}
+        run: yq -i '.["jobnik-manager"].image.tag = strenv(IMAGE_TAG)' helm/values.yaml
+
       - name: Push chart to ACR
         uses: appany/helm-oci-chart-releaser@v0.5.0
         with:
@@ -274,7 +285,7 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # Housekeeping — only on stable release.
-  # When v0.1.2 is cut, qa and integration are still pointing at v0.1.2-rc.X.
+  # When 0.1.2 is cut, qa and integration are still pointing at 0.1.2-rc.X.
   # This job auto-updates both to the new stable tag so they stay in sync.
   # ---------------------------------------------------------------------------
   housekeeping-update-qa-and-integration:
