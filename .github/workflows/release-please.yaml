@@ -24,21 +24,34 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
+      # Look the release PR up instead of using steps.release.outputs.prs: release-please leaves
+      # an unchanged PR out of that output, so a rerun after a failed regeneration would skip it.
+      # Regenerating when the files are already current is a no-op (see the git diff check).
+      - name: Find the open release PR
+        id: release-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$RELEASE_BRANCH" --base master \
+            --state open --json number --jq length)
+          if [ "$count" -gt 0 ]; then open=true; else open=false; fi
+          echo "open=$open" >> "$GITHUB_OUTPUT"
+
       # release-please bumps only openapi_v1.yaml. openapi3.yaml is generated from it, so
       # regenerate it on the release branch; otherwise the drift check fails on the release PR.
       - name: Check out the release branch
-        if: contains(steps.release.outputs.prs, env.RELEASE_BRANCH)
+        if: steps.release-pr.outputs.open == 'true'
         uses: actions/checkout@v6
         with:
           ref: ${{ env.RELEASE_BRANCH }}
           token: ${{ secrets.GH_PAT }}
 
       - name: Init nodejs
-        if: contains(steps.release.outputs.prs, env.RELEASE_BRANCH)
+        if: steps.release-pr.outputs.open == 'true'
         uses: ./.github/actions/init-pnpm
 
       - name: Regenerate the specification
-        if: contains(steps.release.outputs.prs, env.RELEASE_BRANCH)
+        if: steps.release-pr.outputs.open == 'true'
         working-directory: packages/jobnik-openapi
         run: |
           pnpm run generate
