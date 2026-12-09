@@ -14,9 +14,58 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v4
+        id: release
         with:
           # A PAT is required so that the release PR and, once merged, the tag push it makes
           # trigger downstream workflows (the default GITHUB_TOKEN's actions don't).
           token: ${{ secrets.GH_PAT }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # Look the release PR up instead of using steps.release.outputs.prs: release-please leaves
+      # an unchanged PR out of that output, so a rerun after a failed regeneration would skip it.
+      # Find it by release-please's label and by the file it bumps rather than by branch name, so
+      # a change to the group name, target branch or separate-PRs setting can't silently skip it.
+      # Regenerating when the files are already current is a no-op (see the git diff check).
+      - name: Find the open release PR
+        id: release-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branches=$(gh pr list --repo "$GITHUB_REPOSITORY" --base master --state open \
+            --label 'autorelease: pending' --json headRefName,isCrossRepository,files \
+            --jq '.[] | select(.isCrossRepository | not)
+                  | select(any(.files[]; .path == "packages/jobnik-openapi/openapi_v1.yaml"))
+                  | .headRefName')
+          count=$(printf '%s' "$branches" | grep -c . || true)
+          if [ "$count" -gt 1 ]; then
+            echo "::error::Several open release PRs bump openapi_v1.yaml: ${branches//$'\n'/, }"
+            exit 1
+          fi
+          echo "branch=$branches" >> "$GITHUB_OUTPUT"
+
+      # release-please bumps only openapi_v1.yaml. openapi3.yaml is generated from it, so
+      # regenerate it on the release branch; otherwise the drift check fails on the release PR.
+      - name: Check out the release branch
+        if: steps.release-pr.outputs.branch != ''
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.release-pr.outputs.branch }}
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Init nodejs
+        if: steps.release-pr.outputs.branch != ''
+        uses: ./.github/actions/init-pnpm
+
+      - name: Regenerate the specification
+        if: steps.release-pr.outputs.branch != ''
+        working-directory: packages/jobnik-openapi
+        run: |
+          pnpm run generate
+          if git diff --quiet -- openapi3.yaml src/openapi.d.ts src/generated/errors.ts; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore(jobnik-openapi): regenerate the specification' -- openapi3.yaml src/openapi.d.ts src/generated/errors.ts
+          git push

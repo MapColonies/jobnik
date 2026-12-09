@@ -115,14 +115,8 @@
       "component": "jobnik-openapi",
       "extra-files": [
         {
-          "type": "yaml",
-          "path": "openapi_v1.yaml",
-          "jsonpath": "$.info.version"
-        },
-        {
-          "type": "yaml",
-          "path": "openapi3.yaml",
-          "jsonpath": "$.info.version"
+          "type": "generic",
+          "path": "openapi_v1.yaml"
         }
       ]
     },
