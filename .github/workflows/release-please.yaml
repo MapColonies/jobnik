@@ -6,14 +6,17 @@ on:
       - master
 
 permissions:
+  id-token: write
   contents: write
   pull-requests: write
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    outputs:
+      releases_created: ${{ steps.release.outputs.releases_created }}
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@v5
         id: release
         with:
           # A PAT is required so that the release PR and, once merged, the tag push it makes
@@ -69,3 +72,22 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'chore(jobnik-openapi): regenerate the specification' -- openapi3.yaml src/openapi.d.ts src/generated/errors.ts
           git push
+
+  # The SDK is the only public package in this repository, so it is the only one published.
+  publish-sdk:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.releases_created == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Init nodejs
+        uses: ./.github/actions/init-pnpm
+
+      - name: Validate packaging and type resolution
+        run: pnpm exec turbo run check-pack --filter=@map-colonies/jobnik-sdk
+
+      - name: Publish to NPM
+        working-directory: packages/jobnik-sdk
+        run: pnpm publish --no-git-checks --access public
