@@ -16,24 +16,16 @@ export class JobControllerV1 {
     @inject(JobManager) private readonly manager: JobManager
   ) {}
 
-  public getJobs: TypedRequestHandlers['findJobsV1'] = async (req, res, next) => {
+  public getJobs: TypedRequestHandlers['findJobsV1'] = async (req, res) => {
     const params: JobFindCriteriaArg = req.query;
-    try {
-      const response = await this.manager.getJobs(params);
-      return res.status(httpStatus.OK).json(response);
-    } catch (err) {
-      next(err);
-    }
+    const response = await this.manager.getJobs(params);
+    return res.status(httpStatus.OK).json(response);
   };
 
-  public createJob: TypedRequestHandlers['createJobV1'] = async (req, res, next) => {
-    try {
-      const response = await this.manager.createJob(req.body);
+  public createJob: TypedRequestHandlers['createJobV1'] = async (req, res) => {
+    const response = await this.manager.createJob(req.body);
 
-      return res.status(httpStatus.CREATED).json(response);
-    } catch (err) {
-      return next(err);
-    }
+    return res.status(httpStatus.CREATED).json(response);
   };
 
   public getJobById: TypedRequestHandlers['getJobByIdV1'] = async (req, res, next) => {
