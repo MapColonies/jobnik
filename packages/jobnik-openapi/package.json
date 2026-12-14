@@ -1,6 +1,6 @@
 {
   "name": "jobnik-openapi",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "The Jobnik OpenAPI specification, its versioned build and its generated request/response types",
   "main": "./dist/index.js",
