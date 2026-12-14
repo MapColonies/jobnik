@@ -113,6 +113,10 @@
         {
           "type": "generic",
           "path": "openapi_v1.yaml"
+        },
+        {
+          "type": "generic",
+          "path": "openapi3.yaml"
         }
       ],
       "skip-changelog": true
