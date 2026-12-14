@@ -116,6 +116,12 @@ try {
   execSync('npx openapi-merge-cli', { stdio: 'inherit' });
   console.log(`✅ Successfully created ${OUTPUT_FILE}`);
 
+  // release-please's generic updater edits only the line carrying this marker, so the release
+  // bumps info.version here without re-serializing the whole file. Keep it on the generated output.
+  const merged = await readFile(OUTPUT_FILE, 'utf-8');
+  const marked = merged.replace(/^(info:\n(?: {2}.*\n)*? {2}version: .*?)(?: # x-release-please-version)?$/m, '$1 # x-release-please-version');
+  await writeFile(OUTPUT_FILE, marked, 'utf-8');
+
   // Clean up temporary files
   console.log('\n🧹 Cleaning up temporary files...');
   const tempFiles = [
