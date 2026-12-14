@@ -22,11 +22,6 @@
       "type": "deps"
     },
     {
-      "section": "🔗 Dev Dependencies",
-      "type": "devdeps",
-      "hidden": true
-    },
-    {
       "section": "📝 Documentation",
       "type": "docs"
     },
@@ -67,14 +62,13 @@
   ],
   "draft-pull-request": false,
   "include-v-in-tag": true,
-  "separate-pull-requests": true,
-  "pull-request-title-pattern": "chore(release): ${component} ${version}",
-  "component-no-space": true,
+  "separate-pull-requests": false,
+  "pull-request-title-pattern": "chore(global): release${component} ${version}",
   "plugins": [
     {
       "type": "linked-versions",
-      "groupName": "jobnik",
-      "components": ["jobnik", "jobnik-manager", "jobnik-openapi"]
+      "groupName": "all",
+      "components": ["jobnik", "jobnik-manager", "jobnik-openapi", "jobnik-sdk"]
     }
   ],
   "packages": {
@@ -92,7 +86,8 @@
           "path": "helm/Chart.yaml",
           "jsonpath": "$.dependencies[?(@.name==\"jobnik-manager\")].version"
         }
-      ]
+      ],
+      "skip-changelog": true
     },
     "apps/jobnik-manager": {
       "release-type": "node",
@@ -108,7 +103,8 @@
           "path": "helm/Chart.yaml",
           "jsonpath": "$.appVersion"
         }
-      ]
+      ],
+      "skip-changelog": true
     },
     "packages/jobnik-openapi": {
       "release-type": "node",
@@ -118,12 +114,13 @@
           "type": "generic",
           "path": "openapi_v1.yaml"
         }
-      ]
+      ],
+      "skip-changelog": true
     },
     "packages/jobnik-sdk": {
       "release-type": "node",
-      "package-name": "@map-colonies/jobnik-sdk",
-      "component": "jobnik-sdk"
+      "component": "jobnik-sdk",
+      "skip-changelog": true
     }
   }
 }
