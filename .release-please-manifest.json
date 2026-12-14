@@ -1,6 +1,6 @@
 {
-  ".": "1.0.0",
-  "apps/jobnik-manager": "1.0.0",
-  "packages/jobnik-openapi": "1.0.0",
-  "packages/jobnik-sdk": "1.0.1"
+  ".": "2.0.0",
+  "apps/jobnik-manager": "2.0.0",
+  "packages/jobnik-openapi": "2.0.0",
+  "packages/jobnik-sdk": "2.0.0"
 }
