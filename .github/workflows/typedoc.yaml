@@ -36,6 +36,9 @@ jobs:
       - name: Init nodejs
         uses: ./.github/actions/init-pnpm
 
+      - name: Build
+        run: pnpm turbo run build --filter=@map-colonies/jobnik-sdk...
+
       - name: Build docs
         run: pnpm run docs
 
