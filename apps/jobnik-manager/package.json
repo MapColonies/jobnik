@@ -41,7 +41,7 @@
   "license": "ISC",
   "dependencies": {
     "@godaddy/terminus": "^4.12.1",
-    "@map-colonies/config": "^4.0.1",
+    "@map-colonies/config": "^4.0.2",
     "@map-colonies/drizzle-utils": "catalog:",
     "@map-colonies/error-express-handler": "^5.0.0",
     "@map-colonies/express-access-log-middleware": "^6.0.0",

@@ -1,11 +1,10 @@
 {
   "extends": "@map-colonies/tsconfig/tsconfig-app",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "@src/*": ["src/*"],
-      "@tests/*": ["tests/*"],
-      "@common/*": ["src/common/*"]
+      "@src/*": ["./src/*"],
+      "@tests/*": ["./tests/*"],
+      "@common/*": ["./src/common/*"]
     }
   },
   "include": ["src", "tests"],
