@@ -6,7 +6,7 @@ packages:
 catalog:
   eslint: ^10.10.0
   '@map-colonies/eslint-config': ^10.0.0
-  '@map-colonies/tsconfig': ^2.0.0
+  '@map-colonies/tsconfig': ^3.0.0
   '@types/node': ^26.6.6
   vitest: ^4.1.11
   '@vitest/ui': ^4.1.11
@@ -30,7 +30,7 @@ catalog:
   '@map-colonies/js-logger': ^4.0.0
   '@opentelemetry/core': ^2.11.0
   '@opentelemetry/context-async-hooks': ^2.11.0
-  typescript: ^5.9.3
+  typescript: ~6.0.3
   prettier: ^3.9.6
   drizzle-orm: 1.0.0-rc.4
   drizzle-kit: 1.0.0-rc.4
